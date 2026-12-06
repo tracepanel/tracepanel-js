@@ -555,6 +555,7 @@ names are OpenTelemetry's: `postgresql`, `mysql`, `sqlite`, `mongodb`.
 | `tracepanel run <command>` | runs a Node command with Tracepanel on, such as `tracepanel run node server.js` |
 | `tracepanel dev` | runs the agent in the foreground, with the console on http://127.0.0.1:8765/ |
 | `tracepanel mcp` | gives an AI coding agent your traces over MCP |
+| `tracepanel mcp install` | sets that server up for the project's Claude Code, Cursor, VS Code or Codex |
 
 ## Documentation
 
