@@ -6,7 +6,7 @@
 
 - `npx @tracepanel/js mcp install` sets the MCP server up for the project's
   coding agents, with the command of the package manager that ran it.
-  `tracepanel mcp` takes `--dir`.
+  `tracepanel mcp` passes its flags (`--dir`, `--apps`) on.
 
 ## 0.17.0 (2026-11-20)
 

@@ -29,7 +29,6 @@ export function mcpArgs(args: string[], storeDir: string, userAgent: string | un
     const command = sub === "install" && !args.includes("--command") ? mcpCommand(userAgent) : undefined;
     return ["mcp", ...args, ...(command ? ["--command", command] : [])];
   }
-  const at = args.indexOf("--dir");
-  const dir = at >= 0 && args[at + 1] !== undefined ? args[at + 1] : storeDir;
-  return ["mcp", "--dir", dir as string, ...(args.includes("--values") ? ["--values"] : [])];
+  // The rest as given (--values, --apps, --app-url, ...), on the project's store unless --dir names another.
+  return ["mcp", ...(args.includes("--dir") ? [] : ["--dir", storeDir]), ...args];
 }

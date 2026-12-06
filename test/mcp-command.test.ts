@@ -6,9 +6,17 @@ test("the MCP server runs on the project's store, or on the --dir given", () => 
   expect(mcpArgs([], "/app/.tracepanel", undefined)).toEqual(["mcp", "--dir", "/app/.tracepanel"]);
   expect(mcpArgs(["--values", "--dir", ".tp"], "/app/.tracepanel", undefined)).toEqual([
     "mcp",
+    "--values",
     "--dir",
     ".tp",
-    "--values",
+  ]);
+  expect(mcpArgs(["--apps", "--app-url", "http://127.0.0.1:3000"], "/app/.tracepanel", undefined)).toEqual([
+    "mcp",
+    "--dir",
+    "/app/.tracepanel",
+    "--apps",
+    "--app-url",
+    "http://127.0.0.1:3000",
   ]);
 });
 
@@ -29,12 +37,13 @@ test("mcp install sets up the command of the package manager that ran it", () =>
     none: undefined,
   });
 
-  expect(mcpArgs(["install", "--client", "cursor", "--values"], "/app/.tracepanel", "pnpm/10.20.0")).toEqual([
+  expect(mcpArgs(["install", "--client", "cursor", "--values", "--apps"], "/app/.tracepanel", "pnpm/10.20.0")).toEqual([
     "mcp",
     "install",
     "--client",
     "cursor",
     "--values",
+    "--apps",
     "--command",
     "pnpm exec tracepanel mcp",
   ]);
