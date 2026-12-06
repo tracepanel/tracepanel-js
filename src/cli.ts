@@ -4,11 +4,15 @@
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { loadConfig } from "./config.js";
+import { mcpArgs } from "./mcp-command.js";
 
 const HELP = `usage: tracepanel <command>
   run <command...>   run a Node command with Tracepanel on (node --import @tracepanel/js/register)
   dev [--port 8765]  run the agent in the foreground, with the console on http://127.0.0.1:8765/
-  mcp [--values]     an MCP server for AI coding agents, on stdin and stdout`;
+  mcp [--values]     an MCP server for AI coding agents, on stdin and stdout
+  mcp install        set that server up in this project for Claude Code, Cursor, VS Code or Codex
+                     (--client, --force, --no-instructions and the rest: tracepanel mcp install --help)
+  mcp uninstall      take it out again`;
 
 function agentBinary(): string {
   return (createRequire(import.meta.url)("@tracepanel/agent") as { binaryPath(): string }).binaryPath();
@@ -33,7 +37,7 @@ if (command === "run" && args.length > 0) {
   const port = args[args.indexOf("--port") + 1] && args.includes("--port") ? args[args.indexOf("--port") + 1] : "8765";
   exec(agentBinary(), ["--dir", config.storeDir, "--serve", `127.0.0.1:${port}`]);
 } else if (command === "mcp") {
-  exec(agentBinary(), ["mcp", "--dir", config.storeDir, ...(args.includes("--values") ? ["--values"] : [])]);
+  exec(agentBinary(), mcpArgs(args, config.storeDir, process.env.npm_config_user_agent));
 } else {
   process.stdout.write(`${HELP}\n`);
   process.exit(command ? 2 : 0);
