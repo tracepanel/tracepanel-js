@@ -26,9 +26,17 @@ export function mcpCommand(userAgent: string | undefined): string | undefined {
 export function mcpArgs(args: string[], storeDir: string, userAgent: string | undefined): string[] {
   const [sub] = args;
   if (sub === "install" || sub === "uninstall") {
-    const command =
-      sub === "install" && !args.includes("--command") && !args.includes("--http") ? mcpCommand(userAgent) : undefined;
-    return ["mcp", ...args, ...(command ? ["--command", command] : [])];
+    const own = sub === "install" ? mcpCommand(userAgent) : undefined;
+    // --http: the console's URL in the configs, no command.
+    const command = !args.includes("--command") && !args.includes("--http") ? own : undefined;
+    // What the agent's hints say to run again: this command, not tracepanel-agent, which PATH lacks.
+    const invokedAs = own && !args.includes("--invoked-as") ? `${own} install` : undefined;
+    return [
+      "mcp",
+      ...args,
+      ...(command ? ["--command", command] : []),
+      ...(invokedAs ? ["--invoked-as", invokedAs] : []),
+    ];
   }
   // The rest as given (--values, --apps, --app-url, ...), on the project's store unless --dir names another.
   return ["mcp", ...(args.includes("--dir") ? [] : ["--dir", storeDir]), ...args];
