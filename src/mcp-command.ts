@@ -26,7 +26,8 @@ export function mcpCommand(userAgent: string | undefined): string | undefined {
 export function mcpArgs(args: string[], storeDir: string, userAgent: string | undefined): string[] {
   const [sub] = args;
   if (sub === "install" || sub === "uninstall") {
-    const command = sub === "install" && !args.includes("--command") ? mcpCommand(userAgent) : undefined;
+    const command =
+      sub === "install" && !args.includes("--command") && !args.includes("--http") ? mcpCommand(userAgent) : undefined;
     return ["mcp", ...args, ...(command ? ["--command", command] : [])];
   }
   // The rest as given (--values, --apps, --app-url, ...), on the project's store unless --dir names another.

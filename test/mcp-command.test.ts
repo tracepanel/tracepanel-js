@@ -55,6 +55,8 @@ test("mcp install sets up the command of the package manager that ran it", () =>
     "tracepanel-agent mcp",
   ]);
   expect(mcpArgs(["install"], "/s", undefined)).toEqual(["mcp", "install"]);
+  // --http: the console's URL in the configs, no command.
+  expect(mcpArgs(["install", "--http"], "/s", "npm/11.0.0")).toEqual(["mcp", "install", "--http"]);
   expect(mcpArgs(["uninstall", "--client", "all"], "/s", "npm/11.0.0")).toEqual([
     "mcp",
     "uninstall",
