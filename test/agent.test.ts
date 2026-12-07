@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { Sender, Starter } from "../src/agent.js";
+import { hello, Sender, Starter } from "../src/agent.js";
 import { loadConfig } from "../src/config.js";
 import type { Trace } from "../src/model.js";
 
@@ -94,4 +94,58 @@ test("an agent named by TRACEPANEL_AGENT is never started", async () => {
   process.env.TRACEPANEL_AGENT = "tcp:127.0.0.1:9";
 
   expect(await new Starter(store).restart()).toBe(false);
+});
+
+test("the hello carries TRACEPANEL_AGENT_TOKEN, trimmed, before the store's agent.token", () => {
+  writeFileSync(join(store, "agent.token"), "from-file\n");
+  const config = loadConfig({ TRACEPANEL_DIR: store, TRACEPANEL_AGENT_TOKEN: "  from-env\n" });
+
+  expect(hello(config).token).toBe("from-env");
+});
+
+test("the hello carries the store's agent.token, trimmed, without the variable", () => {
+  writeFileSync(join(store, "agent.token"), "  from-file\n");
+
+  expect(hello(loadConfig({ TRACEPANEL_DIR: store, TRACEPANEL_AGENT_TOKEN: " " })).token).toBe("from-file");
+});
+
+test("the hello has no token when the app knows none", () => {
+  expect(Object.keys(hello(loadConfig({ TRACEPANEL_DIR: store })))).toEqual([
+    "protocol",
+    "max_traces",
+    "thresholds",
+    "service",
+    "capabilities",
+  ]);
+});
+
+test("an agent's refusal is said once, with its reason and its address", async () => {
+  const error = "this agent takes traces from another machine only with its token: set TRACEPANEL_AGENT_TOKEN";
+  const hellos: Record<string, unknown>[] = [];
+  const refusing = createServer((socket) => {
+    socket.once("data", (line) => {
+      hellos.push(JSON.parse(line.toString("utf8")) as Record<string, unknown>);
+      socket.end(`${JSON.stringify({ ok: false, error })}\n`);
+    });
+  });
+  await new Promise<void>((done) => refusing.listen(0, "127.0.0.1", done));
+  const address = `tcp:127.0.0.1:${(refusing.address() as AddressInfo).port}`;
+  process.env.TRACEPANEL_AGENT = address;
+  const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+  try {
+    const config = loadConfig({ ...process.env, TRACEPANEL_DIR: store, TRACEPANEL_AGENT_TOKEN: "wrong" });
+    new Sender(config, new Starter(store)).submit({ id: "T" } as unknown as Trace);
+    // The hello, and once more after asking whether the agent answers at all: refused both times.
+    await vi.waitFor(() => expect(hellos.length).toBe(2), { timeout: 4000 });
+    await new Promise((done) => setTimeout(done, 50));
+
+    expect(hellos.map((said) => said.token)).toEqual(["wrong", "wrong"]);
+
+    expect(stderr.mock.calls.filter(([text]) => String(text).includes("refused"))).toEqual([
+      [`tracepanel: the agent at ${address} refused the traces: ${error}\n`],
+    ]);
+  } finally {
+    stderr.mockRestore();
+    refusing.close();
+  }
 });

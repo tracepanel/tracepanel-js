@@ -148,12 +148,17 @@ function untraced<T>(fn: () => Promise<T>): Promise<T> {
 
 /** The agent's console API, where a test's traces are read back with what the agent found in them. */
 export class Console {
-  constructor(readonly url: string) {}
+  /** `token`: the store's, which a console listening beyond this machine asks for. */
+  constructor(
+    readonly url: string,
+    private readonly token?: string | undefined,
+  ) {}
 
   private async get(path: string, query?: Record<string, string>): Promise<unknown> {
     const address = `${this.url.replace(/\/+$/, "")}/api/${path}${query ? `?${new URLSearchParams(query)}` : ""}`;
     return untraced(async () => {
-      const answer = await fetch(address, { signal: AbortSignal.timeout(STORED_WAIT_MS) });
+      const headers: Record<string, string> = this.token ? { Authorization: `Bearer ${this.token}` } : {};
+      const answer = await fetch(address, { headers, signal: AbortSignal.timeout(STORED_WAIT_MS) });
       if (answer.status === 404) return null;
       if (!answer.ok) throw new Error(`tracepanel: the agent's console answered ${answer.status} for ${address}`);
       return answer.json();

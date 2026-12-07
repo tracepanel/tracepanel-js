@@ -96,6 +96,49 @@ test("a console given is used as it is, nothing started", async () => {
   expect(await (await fetch(`${base}/__tracepanel__/api/counts`)).text()).toBe("backend /__tracepanel__/api/counts");
 });
 
+/** A console that answers with the Authorization and Cookie headers it got. */
+function echoingConsole(): Promise<string> {
+  return serve((req, res) =>
+    res.end(JSON.stringify({ authorization: req.headers.authorization ?? null, cookie: req.headers.cookie ?? null })),
+  );
+}
+
+test("the backend's store's token goes to its console, in place of the page's own Authorization", async () => {
+  const console = await echoingConsole();
+  const store = join(root, "..", "backend", ".tracepanel");
+  mkdirSync(store);
+  writeFileSync(join(store, "console.addr"), `${console}/\n`);
+  writeFileSync(join(store, "agent.token"), "s3cret\n");
+  const base = await vite({ dir: "../backend" });
+
+  const answer = await fetch(`${base}/__tracepanel__/api/traces`, {
+    headers: { authorization: "Bearer the-app-s", cookie: "tracepanel_profile=1" },
+  });
+
+  expect(await answer.json()).toEqual({ authorization: "Bearer s3cret", cookie: "tracepanel_profile=1" });
+});
+
+test("TRACEPANEL_AGENT_TOKEN goes to a console given", async () => {
+  process.env.TRACEPANEL_AGENT_TOKEN = " from-env ";
+  try {
+    const base = await vite({ console: `${await echoingConsole()}/` });
+
+    const answer = await fetch(`${base}/__tracepanel__/api/traces`);
+
+    expect(await answer.json()).toEqual({ authorization: "Bearer from-env", cookie: null });
+  } finally {
+    delete process.env.TRACEPANEL_AGENT_TOKEN;
+  }
+});
+
+test("without a token no Authorization goes to the console, not even the page's", async () => {
+  const base = await vite({ console: `${await echoingConsole()}/` });
+
+  const answer = await fetch(`${base}/__tracepanel__/api/traces`, { headers: { authorization: "Bearer the-app-s" } });
+
+  expect(await answer.json()).toEqual({ authorization: null, cookie: null });
+});
+
 test("a console given that doesn't answer: the page says to start the backend, and reloads until it answers", async () => {
   const base = await vite({ console: "http://127.0.0.1:9/__tracepanel__/" });
 

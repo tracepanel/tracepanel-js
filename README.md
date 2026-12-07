@@ -523,6 +523,8 @@ Environment variables, as in the Python SDK:
 | `TRACEPANEL_DIR` | `.tracepanel` | the project's store, where the agent keeps the traces |
 | `TRACEPANEL_AGENT_BIN` | the one npm installed | the agent to start, such as a build of your own |
 | `TRACEPANEL_AGENT` | `auto` | an agent elsewhere (`tcp:host:port`), never started |
+| `TRACEPANEL_CONSOLE_URL` | the project's agent's | the console of an agent elsewhere, such as `http://host.docker.internal:7702/` |
+| `TRACEPANEL_AGENT_TOKEN` | the store's `agent.token` | the token an agent listening beyond this machine asks for: set it in the environment, never commit it |
 | `TRACEPANEL_N_PLUS_ONE_THRESHOLD` | `3` | repeats that make an N+1 |
 | `TRACEPANEL_N_PLUS_ONE_MIN_MS` | `5` | for Redis and other fast stores, the time repeats must take together |
 | `TRACEPANEL_SLOW_SQL_MS` | `100` | a slow query, SQL or MongoDB |
@@ -547,6 +549,26 @@ holds every database to 100 ms but Snowflake, to 3 s. Without one, the
 agent holds an analytical warehouse (Snowflake, BigQuery, Databricks,
 Redshift, ClickHouse) to 2 s per query and 10 s per transaction. The
 names are OpenTelemetry's: `postgresql`, `mysql`, `sqlite`, `mongodb`.
+
+### App in a container
+
+An app in a container sends its traces to the agent on the host. Run the
+agent there with `--listen tcp:0.0.0.0:7701 --serve 0.0.0.0:7702`: it then
+asks callers from other machines for the store's token, which it writes to
+`.tracepanel/agent.token`. Pass the token from the host's environment,
+never in the image:
+
+```yaml
+environment:
+  TRACEPANEL_AGENT: tcp:host.docker.internal:7701
+  TRACEPANEL_CONSOLE_URL: http://host.docker.internal:7702/
+  TRACEPANEL_AGENT_TOKEN: ${TRACEPANEL_AGENT_TOKEN:?run with TRACEPANEL_AGENT_TOKEN=$(cat .tracepanel/agent.token)}
+```
+
+Start it with `TRACEPANEL_AGENT_TOKEN=$(cat .tracepanel/agent.token) docker
+compose up`. The app sends the token with its traces, and its console on
+the app's origin (Next.js, Vite) sends it to the agent's console. An agent
+that refuses the app says why once on stderr.
 
 ## Command line
 
