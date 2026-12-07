@@ -417,3 +417,22 @@ group("the agent's console", () => {
     expect(await problems(run, { failOn: new Set(["duplicates"]), maxQueries: undefined }, allowed)).toEqual([]);
   });
 });
+
+test("the console API is asked with the store's token when there is one, with no Authorization otherwise", async () => {
+  const asked: (string | null)[] = [];
+  const server = createServer((req, res) => {
+    asked.push(req.headers.authorization ?? null);
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ traces: [{ id: "T1" }] }));
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  const url = `http://127.0.0.1:${(server.address() as { port: number }).port}/`;
+  try {
+    await new Console(url, "s3cret").stored(["T1"]);
+    await new Console(url).stored(["T1"]);
+
+    expect(asked).toEqual(["Bearer s3cret", null]);
+  } finally {
+    server.close();
+  }
+});

@@ -49,7 +49,7 @@ function answer(tracepanel: Runtime, req: IncomingMessage, res: ServerResponse):
   // The agent at that address went away (idle, a new build): a new one, and its console.
   const restart = async () =>
     (await tracepanel.starter.restart()) ? tracepanel.console.get(true) || undefined : undefined;
-  forward(new URL(address), req, res, { restart, why });
+  forward(new URL(address), req, res, { restart, why, token: tracepanel.config.agentToken });
 }
 
 /**

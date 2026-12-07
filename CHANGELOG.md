@@ -7,6 +7,9 @@
 - `npx @tracepanel/js mcp install` sets the MCP server up for the project's
   coding agents, with the command of the package manager that ran it.
   `tracepanel mcp` passes its flags (`--dir`, `--apps`) on.
+- `TRACEPANEL_AGENT_TOKEN` (or the store's `agent.token`): the app shows it
+  to an agent listening beyond this machine, its traces and console proxy
+  alike. An agent's refusal is said once, with its reason.
 
 ## 0.17.0 (2026-11-20)
 

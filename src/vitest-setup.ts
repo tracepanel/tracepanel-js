@@ -62,7 +62,12 @@ if (tracepanel) {
     };
     // The agent's console as it is now: an agent started anew listens on a new port.
     const url = provided.console ? tracepanel.console.get(true) : "";
-    const run = new TracedTest(name, attrs, processor, url ? new Console(url) : undefined);
+    const run = new TracedTest(
+      name,
+      attrs,
+      processor,
+      url ? new Console(url, tracepanel.config.agentToken) : undefined,
+    );
     await run.record(runTest, () => errorsOf(task));
     if (errorsOf(task).length > 0 || task.result?.state === "skip") return;
     const failed = await problems(

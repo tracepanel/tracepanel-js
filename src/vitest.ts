@@ -73,10 +73,14 @@ const SETUP = fileURLToPath(
 );
 
 /** Whether the agent's console answers: what the tests read the findings from. */
-async function answers(url: string): Promise<boolean> {
+async function answers(url: string, token: string | undefined): Promise<boolean> {
   if (!url) return false;
+  const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
   try {
-    const answer = await fetch(`${url.replace(/\/+$/, "")}/api/traces?limit=1`, { signal: AbortSignal.timeout(2000) });
+    const answer = await fetch(`${url.replace(/\/+$/, "")}/api/traces?limit=1`, {
+      headers,
+      signal: AbortSignal.timeout(2000),
+    });
     return answer.ok;
   } catch {
     return false;
@@ -88,11 +92,11 @@ export async function agentConsole(): Promise<string> {
   if (process.env.TRACEPANEL_AGENT === "off") return "";
   const config = loadConfig();
   const consoleUrl = new ConsoleUrl(config.storeDir);
-  if (await answers(consoleUrl.get(true))) return consoleUrl.get(true);
+  if (await answers(consoleUrl.get(true), config.agentToken)) return consoleUrl.get(true);
   // None answers at the address the project's agent left (it exited, or was killed): a new one starts.
   if (!(await new Starter(config.storeDir).restart())) return "";
   for (let tries = 0; tries < 20; tries++) {
-    if (await answers(consoleUrl.get(true))) return consoleUrl.get(true);
+    if (await answers(consoleUrl.get(true), config.agentToken)) return consoleUrl.get(true);
     await new Promise((done) => setTimeout(done, 50));
   }
   return "";
