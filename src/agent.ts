@@ -283,7 +283,8 @@ export function sends(name: string): void {
  * and a request that asks is profiled while profiling is on (the console's Profile toggle shows then), every trace
  * when TRACEPANEL_PROFILE=1 says so (`profile_all`: the toggle shows on), with its memory when a request asks on Node
  * (`profile_memory`), every profiled trace's when TRACEPANEL_PROFILE_MEMORY=1 (`profile_memory_all`); and what it
- * sends besides traces (`live_tasks`).
+ * sends besides traces (`live_tasks`). With the store's token when the app knows it (`token`): an agent listening
+ * beyond this machine takes no traces from another without it.
  */
 export function hello(config: Config): Record<string, unknown> {
   return {
@@ -291,6 +292,8 @@ export function hello(config: Config): Record<string, unknown> {
     max_traces: config.maxTraces,
     thresholds: config.thresholds,
     service: config.service,
+    // Only to an agent that asks for it: one older than the token takes no notice.
+    ...(config.agentToken ? { token: config.agentToken } : {}),
     capabilities: [
       "explain",
       ...(config.captureRequest ? ["request"] : []),
@@ -315,6 +318,8 @@ export class Sender {
   private connecting: Promise<Socket | undefined> | undefined;
   private retryAt = 0;
   private warned = false;
+  /** What the agent said refusing the hello, each said once: it says the same on every try. */
+  private readonly refusals = new Set<string>();
   /** What the connection's hello said the app sends: a module that sends more loaded after it (bullmq) reconnects. */
   private said = "";
 
@@ -416,6 +421,11 @@ export class Sender {
         socket.write(`${JSON.stringify(hello(this.config))}\n`);
       });
       let received = Buffer.alloc(0);
+      const refused = (error: string) => {
+        if (this.refusals.has(error)) return;
+        this.refusals.add(error);
+        warn(`the agent at ${address} refused the traces: ${error}`);
+      };
       socket.on("data", function onData(chunk: Buffer) {
         received = Buffer.concat([received, chunk]);
         const newline = received.indexOf(10);
@@ -430,7 +440,7 @@ export class Sender {
           readFrames(socket, received.subarray(newline + 1), (request) => void answer(socket, request));
           done(socket);
         } else {
-          warn(`the agent refused: ${reply.error}`);
+          refused(String(reply.error ?? "no reason given"));
           fail();
         }
       });

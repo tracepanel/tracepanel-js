@@ -4,7 +4,7 @@
 // the user) would let anyone through.
 
 import { readFileSync } from "node:fs";
-import { type IncomingMessage, request, type ServerResponse } from "node:http";
+import { type IncomingMessage, type OutgoingHttpHeaders, request, type ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
 import type { NoConsole } from "./agent.js";
 import type { BrowserOptions } from "./browser.js";
@@ -34,10 +34,23 @@ export function recordingScript(module: string, options: BrowserOptions): string
   return `(() => {\n${module.replace(/^export /gm, "")}\nrecord(${settings});\n})();`;
 }
 
-/** What the proxy does when the console doesn't answer: `restart` gives a new agent's console, `why` says what's wrong. */
+/**
+ * What the proxy does when the console doesn't answer: `restart` gives a new agent's console, `why` says what's wrong.
+ * `token`: the store's, which a console listening beyond this machine asks of the proxy (the app in a container).
+ */
 export interface Fallback {
   restart?: () => Promise<string | undefined>;
   why: () => Promise<NoConsole>;
+  token?: string | undefined;
+}
+
+/**
+ * The request's headers for the console: its host, and the store's token when there is one. The page's own
+ * Authorization is the app's credential, never the console's: it doesn't go on.
+ */
+function consoleHeaders(req: IncomingMessage, target: URL, token: string | undefined): OutgoingHttpHeaders {
+  const { authorization: _, ...headers } = req.headers;
+  return { ...headers, host: target.host, ...(token ? { authorization: `Bearer ${token}` } : {}) };
 }
 
 /**
@@ -52,7 +65,7 @@ export function forward(target: URL, req: IncomingMessage, res: ServerResponse, 
       port: target.port,
       method: req.method,
       path: `${target.pathname.replace(/\/$/, "")}${req.url ?? "/"}`,
-      headers: { ...req.headers, host: target.host },
+      headers: consoleHeaders(req, target, fallback.token),
     },
     (answer) => {
       res.writeHead(answer.statusCode ?? 503, answer.headers);
@@ -62,7 +75,7 @@ export function forward(target: URL, req: IncomingMessage, res: ServerResponse, 
   upstream.on("error", async () => {
     const again = await fallback.restart?.();
     if (again && req.method === "GET") {
-      forward(new URL(again), req, res, { why: fallback.why });
+      forward(new URL(again), req, res, { why: fallback.why, token: fallback.token });
       return;
     }
     // A write's body went to the agent that didn't answer: once a new one serves its console, the client sends it

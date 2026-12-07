@@ -15,6 +15,7 @@ import { existsSync, readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { type NoConsole, noConsole, Starter } from "./agent.js";
+import { agentToken } from "./config.js";
 import { answeredHere, forward, PREFIX, unavailable } from "./proxy.js";
 
 export interface TracepanelViteOptions {
@@ -53,21 +54,28 @@ interface Plugin {
 function consoleAddress(options: TracepanelViteOptions, root: string): string | undefined {
   const given = options.console ?? process.env.TRACEPANEL_CONSOLE;
   if (given) return given;
+  const store = foundStore(root, options);
+  return store ? read(join(store, "console.addr")) : undefined;
+}
+
+/** The backend project's store with a console's address in it: its `dir`'s, else Vite's root's or a folder's above. */
+function foundStore(root: string, options: TracepanelViteOptions): string | undefined {
   const store = process.env.TRACEPANEL_DIR ?? ".tracepanel";
   // A store given by its absolute path is the one: no folder to look up from.
-  if (isAbsolute(store)) return read(join(store, "console.addr"));
-  const starts = options.dir ? [resolve(root, options.dir)] : [root];
-  for (const start of starts) {
-    let folder = start;
-    for (;;) {
-      const file = join(folder, store, "console.addr");
-      if (existsSync(file)) return read(file);
-      const parent = dirname(folder);
-      if (parent === folder) break;
-      folder = parent;
-    }
+  if (isAbsolute(store)) return store;
+  let folder = options.dir ? resolve(root, options.dir) : root;
+  for (;;) {
+    if (existsSync(join(folder, store, "console.addr"))) return join(folder, store);
+    const parent = dirname(folder);
+    if (parent === folder) return undefined;
+    folder = parent;
   }
-  return undefined;
+}
+
+/** The store's token for a console that asks for it: TRACEPANEL_AGENT_TOKEN, or the backend's store's agent.token. */
+function consoleToken(options: TracepanelViteOptions, root: string): string | undefined {
+  const given = options.console ?? process.env.TRACEPANEL_CONSOLE;
+  return agentToken(given ? undefined : foundStore(root, options));
 }
 
 /** An address file's address, if it has one. */
@@ -177,7 +185,8 @@ export function tracepanel(options: TracepanelViteOptions = {}): Plugin {
           void why().then((reason) => unavailable(req, res, reason));
           return;
         }
-        forward(new URL(address), req, res, { restart: () => restarted(root), why });
+        const token = consoleToken(options, root);
+        forward(new URL(address), req, res, { restart: () => restarted(root), why, token });
       });
     },
     transformIndexHtml() {

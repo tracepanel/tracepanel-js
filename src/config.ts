@@ -8,6 +8,11 @@ export interface Config {
   root: string;
   /** The store directory the agent uses (.tracepanel), where it leaves its addresses. */
   storeDir: string;
+  /**
+   * What the app shows an agent that asks for the store's token (one listening beyond this machine, for an app in a
+   * container): TRACEPANEL_AGENT_TOKEN, else the store's agent.token, when the store is mounted in. None: not sent.
+   */
+  agentToken?: string | undefined;
   /** The app's name on the service map: TRACEPANEL_SERVICE, package.json's name, or the directory's. */
   service: string;
   maxTraces: number;
@@ -160,12 +165,29 @@ function packageName(root: string): string | undefined {
   }
 }
 
+/**
+ * The token an agent beyond this machine asks for: TRACEPANEL_AGENT_TOKEN (set it in the environment, never commit
+ * it), else the store's agent.token if this process can read it. Undefined when there is none.
+ */
+export function agentToken(storeDir: string | undefined, env: NodeJS.ProcessEnv = process.env): string | undefined {
+  const named = env.TRACEPANEL_AGENT_TOKEN?.trim();
+  if (named) return named;
+  if (!storeDir) return undefined;
+  try {
+    return readFileSync(join(storeDir, "agent.token"), "utf8").trim() || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const root = resolve(env.TRACEPANEL_ROOT ?? process.cwd());
+  const storeDir = resolve(root, env.TRACEPANEL_DIR ?? ".tracepanel");
   return {
     enabled: enabled(env),
     root,
-    storeDir: resolve(root, env.TRACEPANEL_DIR ?? ".tracepanel"),
+    storeDir,
+    agentToken: agentToken(storeDir, env),
     service: env.TRACEPANEL_SERVICE || packageName(root) || basename(root),
     maxTraces: Number(env.TRACEPANEL_MAX_TRACES) || 2000,
     thresholds: thresholds(env),
