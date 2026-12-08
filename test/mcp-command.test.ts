@@ -46,6 +46,8 @@ test("mcp install sets up the command of the package manager that ran it", () =>
     "--apps",
     "--command",
     "pnpm exec tracepanel mcp",
+    "--invoked-as",
+    "pnpm exec tracepanel mcp install",
   ]);
   // Its own --command; no package manager (the agent finds the project's); uninstall as given.
   expect(mcpArgs(["install", "--command", "tracepanel-agent mcp"], "/s", "npm/11.0.0")).toEqual([
@@ -53,8 +55,27 @@ test("mcp install sets up the command of the package manager that ran it", () =>
     "install",
     "--command",
     "tracepanel-agent mcp",
+    "--invoked-as",
+    "npx @tracepanel/js mcp install",
   ]);
   expect(mcpArgs(["install"], "/s", undefined)).toEqual(["mcp", "install"]);
+  // --http: the console's URL in the configs, no command.
+  expect(mcpArgs(["install", "--http"], "/s", "npm/11.0.0")).toEqual([
+    "mcp",
+    "install",
+    "--http",
+    "--invoked-as",
+    "npx @tracepanel/js mcp install",
+  ]);
+  // Its own --invoked-as, as given.
+  expect(mcpArgs(["install", "--invoked-as", "tp"], "/s", "bun/1.3.4")).toEqual([
+    "mcp",
+    "install",
+    "--invoked-as",
+    "tp",
+    "--command",
+    "bun run tracepanel mcp",
+  ]);
   expect(mcpArgs(["uninstall", "--client", "all"], "/s", "npm/11.0.0")).toEqual([
     "mcp",
     "uninstall",
