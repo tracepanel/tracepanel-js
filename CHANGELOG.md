@@ -12,6 +12,11 @@
   to an agent listening beyond this machine, its traces and console proxy
   alike. An agent's refusal is said once, with its reason.
 
+### Fixed
+
+- `tracepanel dev` and `tracepanel mcp` without the agent's platform package
+  say which one is missing and TRACEPANEL_AGENT_BIN in one line, no stack.
+
 ## 0.17.0 (2026-11-20)
 
 Runs `tracepanel-agent` 0.17.0 (installed with it).
