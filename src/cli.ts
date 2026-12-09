@@ -9,10 +9,13 @@ import { mcpArgs } from "./mcp-command.js";
 const HELP = `usage: tracepanel <command>
   run <command...>   run a Node command with Tracepanel on (node --import @tracepanel/js/register)
   dev [--port 8765]  run the agent in the foreground, with the console on http://127.0.0.1:8765/
-  mcp [--values]     an MCP server for AI coding agents, on stdin and stdout
-  mcp install        set that server up in this project for Claude Code, Cursor, VS Code or Codex
-                     (--client, --force, --no-instructions and the rest: tracepanel mcp install --help)
-  mcp uninstall      take it out again`;
+  mcp [--values] [--apps] [--app-url URL] [--dir DIR]
+                     an MCP server for AI coding agents, on stdin and stdout
+  mcp install [--client NAMES] [--http] [...]
+                     set that server up in this project for Claude Code, Cursor, VS Code or Codex
+                     (--force, --no-instructions and the rest: tracepanel mcp install --help)
+  mcp uninstall [--client NAMES] [--no-instructions]
+                     take it out again`;
 
 function agentBinary(): string {
   return (createRequire(import.meta.url)("@tracepanel/agent") as { binaryPath(): string }).binaryPath();
