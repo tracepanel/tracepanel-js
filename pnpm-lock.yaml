@@ -215,8 +215,8 @@ importers:
         specifier: ^7.10.0
         version: 7.10.0(@opentelemetry/api@1.9.1)
       '@tracepanel/agent':
-        specifier: ~0.17.0
-        version: 0.17.0
+        specifier: ~0.18.0
+        version: 0.18.0
       import-in-the-middle:
         specifier: ^3.5.2
         version: 3.5.2
@@ -1461,75 +1461,82 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
-  '@tracepanel/agent-darwin-x64@0.17.0':
-    resolution: {integrity: sha512-YW/cfIBHDIOgp0LwsGN4KZIjS026p+fsilT/Z7vwiIAhdIStPj3Y52PecTKRz9rwjzq8Yqm+9tgla12jLv3afA==}
+  '@tracepanel/agent-darwin-arm64@0.18.0':
+    resolution: {integrity: sha512-GNTJ2hHEeUkxpoHkwHV9trKHOQqu9n1fwM5mCCK9+BSrkNrNwijMRLOeibWyqSb33lpsXdJz/3bmk2YCXZchBg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@tracepanel/agent-darwin-x64@0.18.0':
+    resolution: {integrity: sha512-M9vy59dEFs2ggO8gws5lVbeuBiHqs4Jwqwj8T3PSk6UxaiEOevSMqOIzYYhYIXh12b1dy+RbBM6+X5jj6h+M1w==}
     cpu: [x64]
     os: [darwin]
 
-  '@tracepanel/agent-linux-arm@0.17.0':
-    resolution: {integrity: sha512-PYVK4MicCtAKzZ8MLlxpnm055gtyWc4wAfLSyAtOatRL3cA6n0bz51cAyEYLXTimlNUWcpNioGWbZtAQeGXFcQ==}
+  '@tracepanel/agent-linux-arm64-gnu@0.18.0':
+    resolution: {integrity: sha512-Vg55FHp+HnttlTWFJRASMT78lLPxXN646Fqwk6fxCOit1lBE3m0LDiF1hPYoHiMdl4AhA7E//Q25+tAAkAa9RA==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@tracepanel/agent-linux-arm64-musl@0.18.0':
+    resolution: {integrity: sha512-1+av8KkjKrJkTwT3rLhHoAgEGoiO+c/j+LXPf4AsTJDFLzg8ylq4NqpRK05VJvbTwkDKhGSlu7qxoEUTsuQgKw==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@tracepanel/agent-linux-arm@0.18.0':
+    resolution: {integrity: sha512-c7d73NNDmO9wGA+X76u0+5w2FmnfUuDNTOCGkkw5M/ojdnKhsI3yaMgUKnSuDUWVFEMHFA8OrjTnX5iCFt0WSw==}
     cpu: [arm]
     os: [linux]
 
-  '@tracepanel/agent-linux-ia32-gnu@0.17.0':
-    resolution: {integrity: sha512-3ycKX7pmbtjVLNUyD64dOGtc19LHDWEqXe6kYpvB/wRplcVU7JVtFN28iEgr5LwV3XKgRfTlGr/nENAz35+GRw==}
+  '@tracepanel/agent-linux-ia32-gnu@0.18.0':
+    resolution: {integrity: sha512-zMsrkiBFVaFjplz98oFFnjFeU5WtCuYSQCXXb5rPpd0OCMvekRyAud5uhPskeG8M3EaU7U3QBvH0fOVYUifBqA==}
     cpu: [ia32]
     os: [linux]
     libc: [glibc]
 
-  '@tracepanel/agent-linux-ia32-musl@0.17.0':
-    resolution: {integrity: sha512-EjGDRBfyDLGR5XGbJnLRc3TiNRm6CgrZM53wiQCQGo3vZDGpSDUkIwbpT/A9I5WcLpeUeprBydElgLcPZDd3lQ==}
+  '@tracepanel/agent-linux-ia32-musl@0.18.0':
+    resolution: {integrity: sha512-py8rpe/V85XzEwj7Ybo7w/XvjcGG3MrTH+XBtB8blLtY8CzxoUwWDuVGOvcOPBzzp6qDzzdlw8+47LUwZOR+Cw==}
     cpu: [ia32]
     os: [linux]
     libc: [musl]
 
-  '@tracepanel/agent-linux-ppc64-gnu@0.17.0':
-    resolution: {integrity: sha512-Dhh4KMPFzQqb8iu27D0e5kXFQWEEzgRgCAdeXJn4JYpa2NpP3W3kPxlAkbkfR2COoR93TFcIdS9gY/Pb8PeAuw==}
+  '@tracepanel/agent-linux-ppc64-gnu@0.18.0':
+    resolution: {integrity: sha512-NiG6c5eiq86Bn1L2g7MfnaQumh23BzsfdLCQmpUyBdH1RNmT8RqpbgKQec3soePXG4SdQ//+h0ueeHj9xmstTg==}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
 
-  '@tracepanel/agent-linux-riscv64-gnu@0.17.0':
-    resolution: {integrity: sha512-5Weh0l2g73K9Z4i6BZgGxHctINhYmfVu827+kvu4FgQgKgD0Es8k6JHUfEiKqK45MBSf4VgE9k4IGZFjCHwqCQ==}
+  '@tracepanel/agent-linux-riscv64-gnu@0.18.0':
+    resolution: {integrity: sha512-YW25Goe0ZjAdr5Gbu/ZCn8GCYGCd/tyhok4+cHrjaeOtoX/5Leei8BMzsdOMRATae8JqIp5tLUNj8RNoZh2LsQ==}
     cpu: [riscv64]
     os: [linux]
     libc: [glibc]
 
-  '@tracepanel/agent-linux-s390x-gnu@0.17.0':
-    resolution: {integrity: sha512-LE9mY759ODPASNNPg1+ka2Nvq/ORneIg2Et9OdP/XCdYjMJbztC/gTfgRFNZbzHDWzJAPn/n960wXEPoyRtZGg==}
+  '@tracepanel/agent-linux-s390x-gnu@0.18.0':
+    resolution: {integrity: sha512-M8NTGNUvNqUbrU57hotGp7DRKHW5ztgTPp//9M++57CO8wNAUK90vk6yyHQ+NVG4atW5dlcY/6yTosHFZ27dvQ==}
     cpu: [s390x]
     os: [linux]
     libc: [glibc]
 
-  '@tracepanel/agent-linux-x64-gnu@0.17.0':
-    resolution: {integrity: sha512-n1dR2TE5Ru474alSt0AJVqiFii27NEgjjzaM9v5ABhfcbLJryU5bDe3kLXcpwfd4qZJw+Mos6h70MO01SKHYLw==}
+  '@tracepanel/agent-linux-x64-gnu@0.18.0':
+    resolution: {integrity: sha512-eti86hXVp6GIcq4ubvOHt0dWjc7do/6aTiNizUi2XIRfNNULBVc8cpWvPgk/vHSDTFONMVuQ1yWyQUj2QoqRgw==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@tracepanel/agent-linux-x64-musl@0.17.0':
-    resolution: {integrity: sha512-t7oAIkzzGMVupUDLjL7L9SoRTS0JuM2ytwNr6rI6CemqBvhcpPMZUsY3ZsQqqch2bi/aWTHnxt9YfWgBW6FUhw==}
+  '@tracepanel/agent-linux-x64-musl@0.18.0':
+    resolution: {integrity: sha512-OPpYZIEIE1qRg6M2OXyHbfreLjF1w7J1b7nZA9zC/8Jjpksc/lAWhDHa6JfbzPPs7fuo0GB/3HdCsAHW9sgeYQ==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@tracepanel/agent-win32-arm64@0.17.0':
-    resolution: {integrity: sha512-tcAX7PUqW3jE+JfuAFvtiNCNoQgWfWnVD6s2+ojE6DFSh7odHWSAazo4E0DIK+1+NmcIQ6BBp1cHsRCgEuAbrw==}
+  '@tracepanel/agent-win32-arm64@0.18.0':
+    resolution: {integrity: sha512-33Tzi9+WyrZefBWwdgfSPLtI86002Ou5uhJC0zSCjEQO14qw4//YydY5jOnYTzoQ9b3jvkdADmi3lFO2I4/Dsg==}
     cpu: [arm64]
     os: [win32]
 
-  '@tracepanel/agent-win32-ia32@0.17.0':
-    resolution: {integrity: sha512-DtZdDRuqLXmxnuN+8/yEfrdGA+pLE+BuEbk4ezj/EY5kQYyfm3sHmH1fWWR7C0UcCQ387mOjJITXNDaqTwpMbw==}
-    cpu: [ia32]
-    os: [win32]
-
-  '@tracepanel/agent-win32-x64@0.17.0':
-    resolution: {integrity: sha512-VhC7ecFTJYk4n1VybP1bHFMnUkRbQtHbNxt3mlvaVpbeBWBzCBOED1nygGeHNUaMvtP8ca2TK/GfU/wjCHYCPw==}
-    cpu: [x64]
-    os: [win32]
-
-  '@tracepanel/agent@0.17.0':
-    resolution: {integrity: sha512-S4AgWMyPqbQlQbqzk2nTCH53Nr9G8L5oFZlRS6gYTmmyo6cdBROJGvDspu/rgOW5VQIeCMdZUiGlA/P4iFohhA==}
+  '@tracepanel/agent@0.18.0':
+    resolution: {integrity: sha512-43rntMOFTUXlvPCEqb9xduFWnspvkNWTaOa6xa15UnDSvCU6IxZm4KlXgzQ41uEUZA8RBixSqb3hCRd5akALLA==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -4219,56 +4226,60 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@tracepanel/agent-darwin-x64@0.17.0':
+  '@tracepanel/agent-darwin-arm64@0.18.0':
     optional: true
 
-  '@tracepanel/agent-linux-arm@0.17.0':
+  '@tracepanel/agent-darwin-x64@0.18.0':
     optional: true
 
-  '@tracepanel/agent-linux-ia32-gnu@0.17.0':
+  '@tracepanel/agent-linux-arm64-gnu@0.18.0':
     optional: true
 
-  '@tracepanel/agent-linux-ia32-musl@0.17.0':
+  '@tracepanel/agent-linux-arm64-musl@0.18.0':
     optional: true
 
-  '@tracepanel/agent-linux-ppc64-gnu@0.17.0':
+  '@tracepanel/agent-linux-arm@0.18.0':
     optional: true
 
-  '@tracepanel/agent-linux-riscv64-gnu@0.17.0':
+  '@tracepanel/agent-linux-ia32-gnu@0.18.0':
     optional: true
 
-  '@tracepanel/agent-linux-s390x-gnu@0.17.0':
+  '@tracepanel/agent-linux-ia32-musl@0.18.0':
     optional: true
 
-  '@tracepanel/agent-linux-x64-gnu@0.17.0':
+  '@tracepanel/agent-linux-ppc64-gnu@0.18.0':
     optional: true
 
-  '@tracepanel/agent-linux-x64-musl@0.17.0':
+  '@tracepanel/agent-linux-riscv64-gnu@0.18.0':
     optional: true
 
-  '@tracepanel/agent-win32-arm64@0.17.0':
+  '@tracepanel/agent-linux-s390x-gnu@0.18.0':
     optional: true
 
-  '@tracepanel/agent-win32-ia32@0.17.0':
+  '@tracepanel/agent-linux-x64-gnu@0.18.0':
     optional: true
 
-  '@tracepanel/agent-win32-x64@0.17.0':
+  '@tracepanel/agent-linux-x64-musl@0.18.0':
     optional: true
 
-  '@tracepanel/agent@0.17.0':
+  '@tracepanel/agent-win32-arm64@0.18.0':
+    optional: true
+
+  '@tracepanel/agent@0.18.0':
     optionalDependencies:
-      '@tracepanel/agent-darwin-x64': 0.17.0
-      '@tracepanel/agent-linux-arm': 0.17.0
-      '@tracepanel/agent-linux-ia32-gnu': 0.17.0
-      '@tracepanel/agent-linux-ia32-musl': 0.17.0
-      '@tracepanel/agent-linux-ppc64-gnu': 0.17.0
-      '@tracepanel/agent-linux-riscv64-gnu': 0.17.0
-      '@tracepanel/agent-linux-s390x-gnu': 0.17.0
-      '@tracepanel/agent-linux-x64-gnu': 0.17.0
-      '@tracepanel/agent-linux-x64-musl': 0.17.0
-      '@tracepanel/agent-win32-arm64': 0.17.0
-      '@tracepanel/agent-win32-ia32': 0.17.0
-      '@tracepanel/agent-win32-x64': 0.17.0
+      '@tracepanel/agent-darwin-arm64': 0.18.0
+      '@tracepanel/agent-darwin-x64': 0.18.0
+      '@tracepanel/agent-linux-arm': 0.18.0
+      '@tracepanel/agent-linux-arm64-gnu': 0.18.0
+      '@tracepanel/agent-linux-arm64-musl': 0.18.0
+      '@tracepanel/agent-linux-ia32-gnu': 0.18.0
+      '@tracepanel/agent-linux-ia32-musl': 0.18.0
+      '@tracepanel/agent-linux-ppc64-gnu': 0.18.0
+      '@tracepanel/agent-linux-riscv64-gnu': 0.18.0
+      '@tracepanel/agent-linux-s390x-gnu': 0.18.0
+      '@tracepanel/agent-linux-x64-gnu': 0.18.0
+      '@tracepanel/agent-linux-x64-musl': 0.18.0
+      '@tracepanel/agent-win32-arm64': 0.18.0
 
   '@types/accepts@1.3.7':
     dependencies:
